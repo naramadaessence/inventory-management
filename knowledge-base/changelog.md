@@ -6,7 +6,7 @@
 **Impact**: Until the owner runs migration 020 in the SQL editor, no return can be submitted in production (has been so since migration 018 on 2026-11-19). No client change; same signature, grants kept.
 **Files Changed**: `migrations/020_submit_return_safeupdate.sql` (NEW), `tests/migrations-safeupdate.test.js` (NEW), `knowledge-base/known-issues.md`, `README.md`, `testing.md`, `category-issue.md`, `active-context.md`
 **Tests**: NEW `tests/migrations-safeupdate.test.js` (2 tests): takes the latest definition of every function across `migrations/` and fails on any DELETE/UPDATE without WHERE — failed before the fix (pointed only at 019 `submit_return`), passes after. `npm test` 209/209, `npm run build` passes. PGlite (scratchpad, not in repo): base schema + 004–007, 009–020 load; 020 verify query true; `submit_return` as admin succeeds twice in a row (→ pending_approval). Not reproducible locally: pg_safeupdate itself (no local Supabase).
-**Commit**: not committed yet
+**Commit**: `e3ff522` (pushed to main 2026-11-30; migration 020 still to be run by the owner in the SQL editor)
 
 
 ## 2026-11-30 — AMC Report (Excel) And One-Off Stock Reset Script
