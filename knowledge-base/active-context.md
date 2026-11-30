@@ -1,10 +1,10 @@
 ## Current Status
 **Last Updated**: 2026-11-30
-**Last Agent Session**: AMC Report (Excel) on Parties (admins) + one-off script `supabase-scripts/reset-all-stock-to-zero.sql` (owner chose "everything to 0": Total Stock, Sell Qty, Installed Qty). See the 2026-11-30 changelog entry and `amc.md`. **Not committed / not deployed yet.**
+**Last Agent Session**: AMC Report (Excel) on Parties (admins) + one-off script `supabase-scripts/reset-all-stock-to-zero.sql` (owner chose "everything to 0": Total Stock, Sell Qty, Installed Qty). See the 2026-11-30 changelog entry and `amc.md`. Committed `48b8c1c` and live on Cloudflare 2026-11-30. Stock reset **not run on production yet** (owner action).
 **Test Suite Status**: Pass — `npm test` 207/207 and `npm run build` pass on 2026-11-30. Reset script PGlite harness 24/24 (session scratchpad, not in repo).
 
 ## Next Steps (2026-11-30)
-1. Commit and push (Cloudflare deploys `main`) so the AMC Report button goes live; no migration needed.
+1. ~~Commit and push~~ — done 2026-11-30 (`48b8c1c`, live). Owner can check the AMC Report button on Parties as admin.
 2. Owner: before the stock reset, finish / approve / reject all open Daily Operations sessions, active rentals and pending stock adjustments; then run `supabase-scripts/reset-all-stock-to-zero.sql` STEP 1 (save as CSV) → STEP 2 (all 0) → STEP 3 → STEP 4 (no rows). Then add the fresh stock through Purchases.
 3. After the reset, Dashboard low-stock alerts will show every product until fresh stock is entered — expected.
 4. Later, once the new counts are trusted: the backup table `stock_reset_backup_20261130` can be dropped (permanent — ask first).
