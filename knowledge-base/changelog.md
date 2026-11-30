@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-30 — Stock Reset Backup Table Dropped
+**What**: The owner dropped `stock_reset_backup_20261130` in the Supabase SQL editor ("don't need it").
+**Why**: Owner request after the reset was confirmed (0 products non-zero).
+**Impact**: The stock reset can no longer be undone; the UNDO block in `supabase-scripts/reset-all-stock-to-zero.sql` would fail. Old per-product values remain in the 88 "Stock reset to zero (was …)" Inventory Log notes. No code change.
+**Files Changed**: `knowledge-base/changelog.md`, `active-context.md`, `stock-workflows.md`
+**Tests**: None — production data change made by the owner; no code changed.
+**Commit**: see git log
+
 ## 2026-11-30 — Fix: Submit Return Failed With "DELETE requires a WHERE clause" (Migration 020)
 **What**: New migration `migrations/020_submit_return_safeupdate.sql` re-creates `submit_return` with one line changed: `DELETE FROM _sold_left;` → `DELETE FROM _sold_left WHERE true;`.
 **Why**: Found while the owner closed open sessions before the stock reset: every **Submit Return** in production failed with "Failed to submit return: DELETE requires a WHERE clause" (ISSUE-027). Supabase runs API requests with `pg_safeupdate`, which refuses a DELETE/UPDATE without WHERE even inside SECURITY DEFINER functions; migrations 018/019 cleared the temp table with a bare DELETE. PGlite (used to verify 018/019) does not load pg_safeupdate, so it passed there.

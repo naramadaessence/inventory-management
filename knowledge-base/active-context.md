@@ -8,7 +8,7 @@
 1. ~~Commit and push~~ — done 2026-11-30 (`48b8c1c`, live). Owner can check the AMC Report button on Parties as admin.
 2. Owner: enter the fresh stock through Purchases (stock is 0 everywhere since the 2026-11-30 reset).
 3. After the reset, Dashboard low-stock alerts will show every product until fresh stock is entered — expected.
-4. Later, once the new counts are trusted: the backup table `stock_reset_backup_20261130` can be dropped (permanent — ask first).
+4. ~~Drop backup table~~ — the owner dropped `stock_reset_backup_20261130` on 2026-11-30 at their own request. The reset can no longer be undone (the UNDO block in the script needs that table); old per-product values survive only in the 88 "Stock reset to zero (was …)" Inventory Log notes.
 
 ## Next Steps (2026-11-19 feature)
 1. Owner: run the three read-only verification queries at the bottom of migration 018 (expect 4 columns, one 11-arg `record_sale`, 0 holds).
