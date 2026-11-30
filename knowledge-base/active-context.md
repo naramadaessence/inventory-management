@@ -1,8 +1,13 @@
 ## Current Status
-**Last Updated**: 2026-11-19
-**Last Agent Session**: "Any <category>" issue lines (types named on return), bills from field stock, new Issue/Request Stock window, Help guides + screenshots — see `category-issue.md` and the 2026-11-19 changelog entry. Migration 018 run in production by the owner (final file). Committed `5dd7b76`, pushed, live on Cloudflare (new bundle and Help screenshots verified served).
-**Follow-up (same day)**: Any return redesigned to "how many came back + name only the rest" (migration 019 run by the owner 2026-11-19; code committed and pushed) — see the top changelog entry.
-**Test Suite Status**: Pass — `npm test` 194/194 and `npm run build` pass on 2026-11-19. PGlite harness 170/170 with 018 + 019 (session scratchpad, not in repo).
+**Last Updated**: 2026-11-30
+**Last Agent Session**: AMC Report (Excel) on Parties (admins) + one-off script `supabase-scripts/reset-all-stock-to-zero.sql` (owner chose "everything to 0": Total Stock, Sell Qty, Installed Qty). See the 2026-11-30 changelog entry and `amc.md`. **Not committed / not deployed yet.**
+**Test Suite Status**: Pass — `npm test` 207/207 and `npm run build` pass on 2026-11-30. Reset script PGlite harness 24/24 (session scratchpad, not in repo).
+
+## Next Steps (2026-11-30)
+1. Commit and push (Cloudflare deploys `main`) so the AMC Report button goes live; no migration needed.
+2. Owner: before the stock reset, finish / approve / reject all open Daily Operations sessions, active rentals and pending stock adjustments; then run `supabase-scripts/reset-all-stock-to-zero.sql` STEP 1 (save as CSV) → STEP 2 (all 0) → STEP 3 → STEP 4 (no rows). Then add the fresh stock through Purchases.
+3. After the reset, Dashboard low-stock alerts will show every product until fresh stock is entered — expected.
+4. Later, once the new counts are trusted: the backup table `stock_reset_backup_20261130` can be dropped (permanent — ask first).
 
 ## Next Steps (2026-11-19 feature)
 1. Owner: run the three read-only verification queries at the bottom of migration 018 (expect 4 columns, one 11-arg `record_sale`, 0 holds).

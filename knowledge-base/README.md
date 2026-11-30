@@ -28,7 +28,7 @@ Web-based inventory management system for **Narmada Essence**, a fragrance compa
 │   ├── config.toml             # Edge Function deploy config only (create-user: verify_jwt = false)
 │   └── functions/create-user/  # Edge Function: index.ts (Deno entry) + handler.js (logic, unit-tested)
 ├── migrations/                 # Numbered Supabase SQL migrations 002–018 (no 001)
-├── supabase-scripts/           # Manual one-off operational SQL scripts (destructive sales cleanups)
+├── supabase-scripts/           # Manual one-off operational SQL scripts (sales cleanups, stock reset to zero)
 ├── public/                     # Static assets served at / by Vite (logo.png, favicon.svg, icons.svg)
 ├── tests/
 │   ├── demo-rpc.test.js        # Vitest suite for demo-mode RPC handlers
@@ -45,7 +45,9 @@ Web-based inventory management system for **Narmada Essence**, a fragrance compa
 │   ├── keyboard-shortcuts.js   # Global shortcuts (?, n, /, g + letter navigation)
 │   ├── utils/
 │   │   ├── helpers.js          # Formatters, toasts, modals, dbOp, CONFIG, withSaving
-│   │   └── field-stock.js      # Any-category lines + field-bill rules shared by screens (category-issue.md)
+│   │   ├── field-stock.js      # Any-category lines + field-bill rules shared by screens (category-issue.md)
+│   │   ├── xlsx.js             # Dependency-free .xlsx writer (buildXlsx / downloadXlsx)
+│   │   └── amc-report.js       # AMC Excel report sheets (amc.md)
 │   └── pages/
 │       ├── login.js
 │       ├── dashboard.js        # Stats, low-stock/expiry alerts, refill + payment reminders
@@ -53,7 +55,7 @@ Web-based inventory management system for **Narmada Essence**, a fragrance compa
 │       ├── daily-operations.js # Issue → return → admin approval workflow + flagging
 │       ├── sales.js            # Multi-item bills, Edit Bill, GST/Cash + machine-type filters, CSV export
 │       ├── collections.js      # Payment follow-ups, pending/overdue tracking
-│       ├── parties.js          # Customer directory, machine type/counts, AMC settings, custom rates
+│       ├── parties.js          # Customer directory, machine type/counts, AMC settings, custom rates, AMC Excel report
 │       ├── installations.js    # Machines deployed at party locations (admin only)
 │       ├── rentals.js          # Machine rental tracking
 │       ├── damage-loss.js      # Damage/loss reporting
@@ -93,6 +95,7 @@ Web-based inventory management system for **Narmada Essence**, a fragrance compa
 | 12 | stock-reconciliation.md | Purchases, usage entry, Issued/Returned/Used cross-check, discrepancy + adjustment approvals, fragrance |
 | 13 | help-centre.md | In-app Help page: guide format, search, screenshot harness, keeping guides in sync with the UI |
 | 14 | category-issue.md | "Any <category>" issue lines (held stock, types named on return) and bills from field stock |
+| 15 | amc.md | AMC parties, refill worklist, AMC bills, AMC Excel report |
 
 ## Critical Rules
 - **Demo mode**: App works fully without Supabase via localStorage. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` env vars for production. Production builds hard-fail if env vars are missing (no silent fallback).

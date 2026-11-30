@@ -133,6 +133,12 @@ export const shots = [
     run: async (h) => { await mark(h, '#btn-add-party'); },
   },
   {
+    name: 'parties-amc-report-button',
+    login: 'admin',
+    page: 'parties',
+    run: async (h) => { await mark(h, '#btn-amc-report'); },
+  },
+  {
     name: 'parties-add-party-form',
     login: 'admin',
     page: 'parties',

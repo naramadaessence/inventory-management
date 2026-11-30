@@ -31,6 +31,7 @@ Stock workflows keep `products.current_stock` correct while preserving an audit 
 - Sale cleanup scripts are intentionally different from Delete Bill: cleanup removes sales data while preserving current product stock, so it does not call `delete_sale`.
 - Product edits should update descriptive product fields separately from stock. If stock changes, call `set_product_stock` after the product row is saved.
 - Liquid stock is stored directly in kg, not grams.
+- **Stock reset to zero (2026-11-30)**: `supabase-scripts/reset-all-stock-to-zero.sql` is a one-off owner-run script (SQL editor, not an RPC) that sets `current_stock`, `sell_qty` and `installed_qty` to 0 for every product. It locks `products`, refuses while sessions are `pending_issue` / `checked_out` / `pending_approval`, rentals are `active` or adjustments are `pending` (approving those later would move stock that no longer exists), writes one `adjustment` row per non-zero product (performed_by NULL), and keeps `stock_reset_backup_20261130` for its UNDO block. Legacy `flagged` sessions do not block it (no RPC moves them any more). After it runs, the Inventory Log still sums to the stock: opening + transactions = 0 per product. Status: written and PGlite-verified, **not yet run in production** — check `active-context.md`.
 - Live Supabase must run migration 010 before the deployed UI depends on the hardened RPCs and tightened RLS.
 
 ## How It Is Tested
@@ -38,6 +39,7 @@ Stock workflows keep `products.current_stock` correct while preserving an audit 
 - Run `npm test` for contract coverage.
 - Run `npm run build` after changing UI call sites or RPC parameter shapes.
 - Production SQL is validated by applying migrations manually in Supabase; this workspace does not currently have Supabase CLI access.
+- The stock reset script was checked on PGlite with a throwaway harness in the 2026-11-30 session scratchpad (blockers, zeroing, log lines, backup + RLS, second-run refusal, UNDO); it is not part of `npm test`.
 
 ## Related KB Files
 - `architecture.md` - data tables, RPC list, payment flow

@@ -145,3 +145,29 @@
 - Per-product rows with Returned / Lost / usage inside one row (first UI): mixed "came back" with "what happened" and let a single row read "8 returned, 2 lost" without saying which pieces were lost; replaced by the two-step form.
 **Consequences**: The Any line's `checkin_quantity` includes unnamed returned pieces; anything that reads child rows must use `unnamedReturned()` / `reportableItems()` to show them. Production must run 019 before the new form is deployed.
 **Superseded By**:
+
+## Decision: AMC Excel Report Uses A Small Built-In .xlsx Writer
+**Date**: 2026-11-30
+**Status**: Accepted
+**Context**: Client asked for AMC data as an Excel download. Every other export in the app is CSV built in the page. The project has three runtime dependencies and none writes Excel.
+**Decision**: `js/utils/xlsx.js` writes real Office Open XML workbooks itself: inline strings (no shared strings table), a fixed styles sheet (bold amber header, money `#,##0.00`, `dd-mmm-yyyy` dates, date-time), frozen header row, column widths and filter buttons, zipped with every entry stored (no compression) and a CRC-32 per entry. `js/utils/amc-report.js` builds the three sheets as plain data (testable without a browser); the Parties page fetches fresh, untruncated data (`fetchAllPaged`) and downloads `amc_report_<date>.xlsx`.
+**Alternatives Considered**:
+- SheetJS (`xlsx` on npm): the npm package is frozen at 0.18.5 with known advisories; the maintained build lives on a separate CDN. Rejected.
+- ExcelJS: heavy (hundreds of kB) for one report. Rejected.
+- CSV like the other exports: not what was asked; loses multiple sheets, number formats and frozen headers.
+- SpreadsheetML 2003 `.xls` XML: Excel warns that the format and extension don't match.
+**Consequences**: No new dependency; files are a bit larger than compressed xlsx (13 kB for the demo data). Reuse `buildXlsx` / `downloadXlsx` for any future Excel export rather than adding a library. Formulas, merged cells and shared strings are not supported.
+**Superseded By**:
+
+## Decision: Stock Reset To Zero Is A One-Off SQL Script, Not An App Button
+**Date**: 2026-11-30
+**Status**: Accepted
+**Context**: Owner wants all stock counted as zero so fresh stock can be added through Purchases from now on, with Sell Qty and Installed Qty also zeroed ("everything to 0", chosen 2026-11-30). It is a one-time, production-wide data change.
+**Decision**: `supabase-scripts/reset-all-stock-to-zero.sql`, run by the owner in the SQL editor like migrations and the sales cleanup scripts. It checks for open work first, logs each change as an `adjustment` Inventory Log line, keeps a backup table with RLS on, and ships an UNDO block.
+**Alternatives Considered**:
+- Admin button / RPC "Reset all stock": a permanent one-click way to wipe stock, for a one-time need. Rejected.
+- Calling `set_product_stock` per product from the browser: needs an admin session, does not touch Sell / Installed Qty and is not atomic across products.
+- Updating `products` without log lines: the Inventory Log would no longer add up to stock. Rejected.
+**Consequences**: The Inventory Log keeps all history; reports over date ranges that include the reset day show the reset as large negative adjustments. The backup table stays in the database until someone drops it.
+**Superseded By**:
+

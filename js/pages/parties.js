@@ -1,5 +1,7 @@
 import { db, auth } from '../supabase.js';
-import { formatDate, formatCurrency, showToast, createModal, esc, dbOp, withSaving } from '../utils/helpers.js';
+import { formatDate, formatCurrency, showToast, createModal, esc, dbOp, withSaving, localDay } from '../utils/helpers.js';
+import { buildAmcReportSheets, isAmcParty } from '../utils/amc-report.js';
+import { downloadXlsx } from '../utils/xlsx.js';
 
 function getOrdinal(n) {
   const s = ['th', 'st', 'nd', 'rd'];
@@ -16,7 +18,10 @@ export async function renderParties(body, header) {
       <h1>Parties</h1>
       <div class="page-header-subtitle">Customer & client directory</div>
     </div>
-    <button class="btn btn-primary" id="btn-add-party"><i class="fas fa-plus"></i> Add Party</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      ${isAdmin ? '<button class="btn btn-secondary" id="btn-amc-report"><i class="fas fa-file-excel"></i> AMC Report (Excel)</button>' : ''}
+      <button class="btn btn-primary" id="btn-add-party"><i class="fas fa-plus"></i> Add Party</button>
+    </div>
   `;
   document.getElementById('mobile-toggle')?.addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
 
@@ -222,6 +227,25 @@ export async function renderParties(body, header) {
   });
 
   document.getElementById('btn-add-party').addEventListener('click', () => openPartyModal(null, body, header, products, categories));
+
+  document.getElementById('btn-amc-report')?.addEventListener('click', (e) => withSaving(e.currentTarget, async () => {
+    // Fresh, untruncated data: the page's own `sales` list comes from getAll.
+    const [salesRes, itemsRes, completionsRes, profilesRes] = await Promise.all([
+      db.fetchAllPaged('sales'),
+      db.fetchAllPaged('sale_items'),
+      db.fetchAllPaged('refill_completions'),
+      db.getAll('profiles'),
+    ]);
+    const failed = [salesRes, itemsRes, completionsRes, profilesRes].find(r => r.error);
+    if (failed) { showToast('Could not load AMC data: ' + (failed.error.message || 'unknown error'), 'error'); return; }
+    if (!parties.some(isAmcParty)) { showToast('No parties have AMC set up yet', 'warning'); return; }
+    const sheets = buildAmcReportSheets({
+      parties, products, categories,
+      sales: salesRes.data, saleItems: itemsRes.data,
+      completions: completionsRes.data, profiles: profilesRes.data,
+    });
+    downloadXlsx(sheets, `amc_report_${localDay(new Date())}.xlsx`);
+  }));
 
   // Initial render
   applyFilters();
