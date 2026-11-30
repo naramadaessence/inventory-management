@@ -1,12 +1,12 @@
 ## Current Status
 **Last Updated**: 2026-11-30
-**Last Agent Session**: 2026-11-30 — AMC Report (Excel) live (`48b8c1c`). Owner tried the stock reset: blocked (correctly) by 3 open sessions (9, 10 pending return; 15 in field, all darpan). Submit Return on 15 failed in production: "DELETE requires a WHERE clause" (ISSUE-027) → migration 020 written, not run yet.
+**Last Agent Session**: 2026-11-30 — AMC Report (Excel) live (`48b8c1c`). Submit Return production bug (ISSUE-027) fixed by migration 020 (`e3ff522`, run by owner). Owner closed sessions 9, 10, 15 and ran the stock reset: all 106 products at 0, 88 reset log lines, backup table kept.
 **Test Suite Status**: Pass — `npm test` 209/209 and `npm run build` pass on 2026-11-30 (incl. new `tests/migrations-safeupdate.test.js`). Migration 020 loaded and `submit_return` run on PGlite (scratchpad).
 
 ## Next Steps (2026-11-30)
-0. **Owner: run `migrations/020_submit_return_safeupdate.sql` in the Supabase SQL editor** (then its verify query → true). Until then no return can be submitted in production (ISSUE-027). Then: session 15 Submit Return → Approve Return; sessions 9 and 10 Approve Return; STEP 2 of the reset script all 0; STEP 3; STEP 4.
+0. ~~Run migration 020, close sessions, run the stock reset~~ — all done 2026-11-30 (0 products non-zero, 106 backed up, 88 log lines).
 1. ~~Commit and push~~ — done 2026-11-30 (`48b8c1c`, live). Owner can check the AMC Report button on Parties as admin.
-2. Owner: before the stock reset, finish / approve / reject all open Daily Operations sessions, active rentals and pending stock adjustments; then run `supabase-scripts/reset-all-stock-to-zero.sql` STEP 1 (save as CSV) → STEP 2 (all 0) → STEP 3 → STEP 4 (no rows). Then add the fresh stock through Purchases.
+2. Owner: enter the fresh stock through Purchases (stock is 0 everywhere since the 2026-11-30 reset).
 3. After the reset, Dashboard low-stock alerts will show every product until fresh stock is entered — expected.
 4. Later, once the new counts are trusted: the backup table `stock_reset_backup_20261130` can be dropped (permanent — ask first).
 

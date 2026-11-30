@@ -324,7 +324,8 @@
 ---
 
 ## ISSUE-027: Submit Return Fails With "DELETE requires a WHERE clause"
-**Status**: Open — fix written (migration 020), waiting for the owner to run it
+**Status**: Resolved
+**Resolved**: 2026-11-30 — migration 020 run on production (verify query true); the owner then submitted and approved returns for sessions 9, 10 and 15 (open sessions went to 0)
 **Severity**: Critical
 **Discovered**: 2026-11-30 (owner, Submit Return on session 15 while closing sessions before the stock reset)
 **Symptom**: Daily Operations → Submit Return shows the toast "Failed to submit return: DELETE requires a WHERE clause"; the session stays In Field. Affects every return in production since migration 018 (2026-11-19).
