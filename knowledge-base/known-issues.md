@@ -322,3 +322,13 @@
 **Fix**: Drop both UPDATE policies after confirming no seller flow writes those tables directly (`grep` shows none in `js/` as of 2026-11-19).
 **Regression Test**:
 ---
+
+## ISSUE-027: Submit Return Fails With "DELETE requires a WHERE clause"
+**Status**: Open — fix written (migration 020), waiting for the owner to run it
+**Severity**: Critical
+**Discovered**: 2026-11-30 (owner, Submit Return on session 15 while closing sessions before the stock reset)
+**Symptom**: Daily Operations → Submit Return shows the toast "Failed to submit return: DELETE requires a WHERE clause"; the session stays In Field. Affects every return in production since migration 018 (2026-11-19).
+**Root Cause**: `submit_return` (migrations 018 and 019) clears its temp table with `DELETE FROM _sold_left;`. Supabase runs API requests with the `pg_safeupdate` extension, which rejects any DELETE/UPDATE without WHERE, also inside SECURITY DEFINER functions. Plain Postgres / PGlite allow it, so the PGlite checks of 018/019 passed.
+**Workaround**: None in the app. Run migration 020.
+**Fix**: `migrations/020_submit_return_safeupdate.sql` — same function, that line becomes `DELETE FROM _sold_left WHERE true;`. Rule for all future SQL functions: every DELETE/UPDATE needs a WHERE (use `WHERE true` to clear a temp table).
+**Regression Test**: `tests/migrations-safeupdate.test.js`

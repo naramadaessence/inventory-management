@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-30 — Fix: Submit Return Failed With "DELETE requires a WHERE clause" (Migration 020)
+**What**: New migration `migrations/020_submit_return_safeupdate.sql` re-creates `submit_return` with one line changed: `DELETE FROM _sold_left;` → `DELETE FROM _sold_left WHERE true;`.
+**Why**: Found while the owner closed open sessions before the stock reset: every **Submit Return** in production failed with "Failed to submit return: DELETE requires a WHERE clause" (ISSUE-027). Supabase runs API requests with `pg_safeupdate`, which refuses a DELETE/UPDATE without WHERE even inside SECURITY DEFINER functions; migrations 018/019 cleared the temp table with a bare DELETE. PGlite (used to verify 018/019) does not load pg_safeupdate, so it passed there.
+**Impact**: Until the owner runs migration 020 in the SQL editor, no return can be submitted in production (has been so since migration 018 on 2026-11-19). No client change; same signature, grants kept.
+**Files Changed**: `migrations/020_submit_return_safeupdate.sql` (NEW), `tests/migrations-safeupdate.test.js` (NEW), `knowledge-base/known-issues.md`, `README.md`, `testing.md`, `category-issue.md`, `active-context.md`
+**Tests**: NEW `tests/migrations-safeupdate.test.js` (2 tests): takes the latest definition of every function across `migrations/` and fails on any DELETE/UPDATE without WHERE — failed before the fix (pointed only at 019 `submit_return`), passes after. `npm test` 209/209, `npm run build` passes. PGlite (scratchpad, not in repo): base schema + 004–007, 009–020 load; 020 verify query true; `submit_return` as admin succeeds twice in a row (→ pending_approval). Not reproducible locally: pg_safeupdate itself (no local Supabase).
+**Commit**: not committed yet
+
 
 ## 2026-11-30 — AMC Report (Excel) And One-Off Stock Reset Script
 **What**: (1) New admin button **AMC Report (Excel)** on Parties downloads a real `.xlsx` with three sheets: AMC Customers (rate, refill day, this month's refill status, last refill, bills / received / balance), Refill History, AMC Bills. (2) New script `supabase-scripts/reset-all-stock-to-zero.sql` sets Total Stock, Sell Qty and Installed Qty to 0 for every product so fresh stock can be added through Purchases.
